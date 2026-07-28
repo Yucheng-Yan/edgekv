@@ -1,7 +1,7 @@
 CC      = gcc
-CFLAGS  = -std=c11 -Wall -Wextra -g -O0 -D_GNU_SOURCE
+CFLAGS = -std=c11 -Wall -Wextra -g -O0 -D_GNU_SOURCE -Isrc
 TARGET  = edgekv
-SRCS    = $(wildcard src/*.c)
+SRCS = $(wildcard src/*.c src/*/*.c)
 OBJS    = $(SRCS:.c=.o)
 
 $(TARGET): $(OBJS)
