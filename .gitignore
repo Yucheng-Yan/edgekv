@@ -1,0 +1,3 @@
+edgekv
+*.o
+*.wal
