@@ -1,3 +1,4 @@
 edgekv
 *.o
 *.wal
+.md

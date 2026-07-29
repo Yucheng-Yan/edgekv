@@ -15,8 +15,7 @@
  * Once you have them, re-read invariants I1-I4 in store.h and check that this
  * set of fields can actually express all four. */
 struct Store {
-    /* TODO */
-    int placeholder;   /* delete once the real fields are in */
+	char value[STORE_CAP];
 };
 
 /* Write this one first: a linear search for a key.
@@ -32,7 +31,8 @@ static int find_index(const Store *s, const char *key);
 
 Store *store_new(void)
 {
-    return NULL;    /* TODO */
+	struct Store *s;
+    return s; 
 }
 
 void store_free(Store *s)
@@ -60,6 +60,10 @@ int store_del(Store *s, const char *key)
 
 static int find_index(const Store *s, const char *key)
 {
-    (void)s; (void)key;
-    return -1;      /* TODO */
+    
+	for (int i = 0; i < STORE_CAP; i++) {
+		if (s->value[i] == *key) 
+			return i;
+	}	
+	return -1;
 }
