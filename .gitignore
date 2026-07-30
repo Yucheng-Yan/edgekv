@@ -1,4 +1,19 @@
+# Ignore all
+*
+
+# Unignore all with extensions
+!*.*
+
+# Unignore all dirs
+!*/
+
+### Above combination will ignore all files without extension ###
+
 edgekv
 *.o
 *.wal
-.md
+
+.DS_Store
+
+docs/
+src/*.pch
