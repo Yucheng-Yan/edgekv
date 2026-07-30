@@ -14,8 +14,14 @@
  *   - how many entries are currently live
  * Once you have them, re-read invariants I1-I4 in store.h and check that this
  * set of fields can actually express all four. */
+struct Tuple {
+	char *key;
+	char *value;
+};
+
 struct Store {
-	char value[STORE_CAP];
+	struct Tuple entries[STORE_CAP];
+	int currEntries;
 };
 
 /* Write this one first: a linear search for a key.
@@ -31,13 +37,13 @@ static int find_index(const Store *s, const char *key);
 
 Store *store_new(void)
 {
-	struct Store *s;
+	struct Store *s = calloc(1, sizeof(Store));
     return s; 
 }
 
 void store_free(Store *s)
 {
-    (void)s;        /* TODO — delete these (void) casts as you implement */
+    free(s);
 }
 
 int store_set(Store *s, const char *key, const char *val)
@@ -61,8 +67,8 @@ int store_del(Store *s, const char *key)
 static int find_index(const Store *s, const char *key)
 {
     
-	for (int i = 0; i < STORE_CAP; i++) {
-		if (s->value[i] == *key) 
+	for (int i = 0; i < s->currEntries; i++) {
+		if (strcmp(s->entries[i].key, key) == 0) 
 			return i;
 	}	
 	return -1;
