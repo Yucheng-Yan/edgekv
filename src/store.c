@@ -5,6 +5,7 @@
 
 #include <stdlib.h>
 #include <string.h>
+#include <stdio.h>
 
 /* The full definition of struct Store exists only in this file; the rest of
  * the program sees the opaque Store typedef.
@@ -48,14 +49,42 @@ void store_free(Store *s)
 
 int store_set(Store *s, const char *key, const char *val)
 {
-    (void)s; (void)key; (void)val;
-    return -1;      /* TODO */
+	// if key exists
+	int key_index;
+	key_index = find_index(s, key);
+	if (key_index >= 0) {
+		strcpy(s->entries[key_index].value, val);
+		return 0;
+	} else {
+		if (s->currEntries < STORE_CAP) {
+			key_index = s->currEntries;
+			// do the work that could possibly go wrong
+			char *keyCopy = strdup(key);
+			char *valCopy = strdup(val);
+
+			if (keyCopy == NULL || valCopy == NULL) {
+				free(keyCopy);
+				free(valCopy);
+				return -1;
+			}
+
+			s->entries[key_index].key = keyCopy;
+			s->entries[key_index].value = valCopy;
+			s->currEntries += 1;
+			return 0;
+		}
+		return -1;
+	}
 }
 
 const char *store_get(Store *s, const char *key)
 {
-    (void)s; (void)key;
-    return NULL;    /* TODO */
+    int index = 0;
+	index = find_index(s, key);
+	if (index >= 0)
+		return s->entries[index].value;
+	else
+		return NULL;
 }
 
 int store_del(Store *s, const char *key)
