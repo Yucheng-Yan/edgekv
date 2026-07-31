@@ -53,7 +53,12 @@ int store_set(Store *s, const char *key, const char *val)
 	int key_index;
 	key_index = find_index(s, key);
 	if (key_index >= 0) {
-		strcpy(s->entries[key_index].value, val);
+		char *valCopy = strdup(val);
+		if (valCopy == NULL) 
+			return -1;
+		// free the old value
+		free(s->entries[key_index].value);
+		s->entries[key_index].value = valCopy;
 		return 0;
 	} else {
 		if (s->currEntries < STORE_CAP) {
