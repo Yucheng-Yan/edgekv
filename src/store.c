@@ -50,19 +50,19 @@ void store_free(Store *s)
 int store_set(Store *s, const char *key, const char *val)
 {
 	// if key exists
-	int key_index;
-	key_index = find_index(s, key);
-	if (key_index >= 0) {
+	int keyIndex;
+	keyIndex = find_index(s, key);
+	if (keyIndex >= 0) {
 		char *valCopy = strdup(val);
 		if (valCopy == NULL) 
 			return -1;
 		// free the old value
-		free(s->entries[key_index].value);
-		s->entries[key_index].value = valCopy;
+		free(s->entries[keyIndex].value);
+		s->entries[keyIndex].value = valCopy;
 		return 0;
 	} else {
 		if (s->currEntries < STORE_CAP) {
-			key_index = s->currEntries;
+			keyIndex = s->currEntries;
 			// do the work that could possibly go wrong
 			char *keyCopy = strdup(key);
 			char *valCopy = strdup(val);
@@ -73,9 +73,9 @@ int store_set(Store *s, const char *key, const char *val)
 				return -1;
 			}
 
-			s->entries[key_index].key = keyCopy;
-			s->entries[key_index].value = valCopy;
-			s->currEntries += 1;
+			s->entries[keyIndex].key = keyCopy;
+			s->entries[keyIndex].value = valCopy;
+			s->currEntries++;
 			return 0;
 		}
 		return -1;
@@ -94,8 +94,21 @@ const char *store_get(Store *s, const char *key)
 
 int store_del(Store *s, const char *key)
 {
-    (void)s; (void)key;
-    return -1;      /* TODO */
+    int keyIndex = find_index(s, key);
+	if (keyIndex == -1)
+		return -1;
+
+	free(s->entries[keyIndex].key);
+	free(s->entries[keyIndex].value);
+	
+	while (keyIndex + 1 < s->currEntries) {
+		s->entries[keyIndex].key = s->entries[keyIndex + 1].key;
+		s->entries[keyIndex].value = s->entries[keyIndex + 1].value;
+		keyIndex++;
+	}
+	
+	s->currEntries--;
+	return 0;
 }
 
 static int find_index(const Store *s, const char *key)
