@@ -44,6 +44,15 @@ Store *store_new(void)
 
 void store_free(Store *s)
 {
+	if (s == NULL)
+		return;
+
+	int len = s->currEntries;
+	for (int i = 0; i < len; i++) {
+		free(s->entries[i].key);
+		free(s->entries[i].value);
+	}
+	
     free(s);
 }
 
@@ -106,7 +115,7 @@ int store_del(Store *s, const char *key)
 		s->entries[keyIndex].value = s->entries[keyIndex + 1].value;
 		keyIndex++;
 	}
-	
+
 	s->currEntries--;
 	return 0;
 }
