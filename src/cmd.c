@@ -69,5 +69,9 @@ int cmd_parse_line(char *line, Command *out)
 
 void cmd_free(Command *c)
 {
-    (void)c;        /* TODO */
+    free(c->key);
+	free(c->val);
+	c->key = NULL;
+	c->val = NULL;
+	c->op  = CMD_BAD;
 }
