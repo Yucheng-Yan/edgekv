@@ -23,17 +23,46 @@ int cmd_parse_line(char *line, Command *out)
 		val = strtok(NULL, " ");
 		if (key == NULL || val == NULL || strtok(NULL, " ") != NULL)
 			return 0;
+	
+		out->key = strdup(key);
+		out->val = strdup(val);
+
+		if (out->key == NULL || out->val == NULL) {
+			cmd_free(out);
+			return -1;
+		}
+
+		out->op = CMD_SET;
+		return 0;
+	} else if (strcmp(verb, "GET") == 0) {
+		key = strtok(NULL, " ");
+		if (key == NULL || strtok(NULL, " ") != NULL)
+			return 0;
+
+		out->key = strdup(key);
+
+		if (out->key == NULL) {
+			cmd_free(out);
+			return -1;
+		}
+
+		out->op = CMD_GET;
+		return 0;
+	} else if (strcmp(verb, "DEL") == 0) {
+		key = strtok(NULL, " ");
+		if (key == NULL || strtok(NULL, " ") != NULL)
+			return 0;
+
+		out->key = strdup(key);
+
+		if (out->key == NULL) {
+			cmd_free(out);
+			return -1;
+		}
+
+		out->op = CMD_DEL;
+		return 0;
 	}
-
-	out->key = strdup(key);
-	out->val = strdup(val);
-
-	if (out->key == NULL || out->val == NULL) {
-		cmd_free(out);
-		return -1;
-	}
-
-	out->op = CMD_SET;
 	return 0;
 
 }
