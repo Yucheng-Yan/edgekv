@@ -28,6 +28,10 @@ Wal *wal_open(const char *path)
 
 void wal_close(Wal *w)
 {
+	if (w == NULL)
+		return;
+	close(w->fd);
+	free(w);
 }
 
 void wal_commit(Wal *w, CmdOp op, const char *key, const char *val)
