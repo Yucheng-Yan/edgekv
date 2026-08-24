@@ -1,3 +1,5 @@
+#define WAL_LINE_MAX 512
+
 #include "wal.h"
 
 #include <fcntl.h>
@@ -6,7 +8,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
-#include "cmd.c"
 
 struct Wal { int fd; };
 
