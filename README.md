@@ -5,9 +5,7 @@ A small key-value store in C, built around a single guarantee:
 > **An acknowledged write is never lost.**
 
 `SET` / `GET` / `DEL` over a text protocol, with a write-ahead log that makes
-every acknowledged mutation survive a crash. The point of the project is not the
-feature list — it is being able to explain exactly what that guarantee costs and
-where its edges are.
+every acknowledged mutation survive a crash.
 
 ---
 
