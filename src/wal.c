@@ -6,6 +6,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <errno.h>
+#include "cmd.c"
 
 struct Wal { int fd; };
 
@@ -75,4 +76,45 @@ void wal_commit(Wal *w, CmdOp op, const char *key, const char *val)
 
 int wal_replay(const char *path, WalApplyFn apply, void *ctx)
 {
+	FILE *fptr;
+
+	fptr = fopen(path, "r");
+
+	if (fptr == NULL)
+		return (errno == ENOENT) ? 0 : -1;
+
+	char log[WAL_LINE_MAX];
+
+	off_t valid_bytes = 0;
+
+
+	while (fgets(log, sizeof(log), fptr)) {
+		size_t len = strlen(log);
+
+		if (log[len - 1] != '\n')
+		   break;
+
+		valid_bytes += (off_t)len;
+
+		log[len - 1] = '\0';
+
+		Command cmd;
+		if (cmd_parse_line(log, &cmd) < 0) {
+			fclose(fptr);
+			return -1;
+		}
+
+		int rc = apply(ctx, cmd.op, cmd.key, cmd.val);
+
+		cmd_free(&cmd);
+		if (rc < 0) { fclose(fptr); return -1; }
+	}
+
+	fclose(fptr);
+	
+	if (truncate(path, valid_bytes) < 0)
+		return -1;
+
+	return 0;
+
 }
